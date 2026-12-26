@@ -1,0 +1,42 @@
+{
+  "description": "给 Muse 空间接入 GitHub 登录（OAuth App）：核心库 + 空间 actions + React 登录按钮/hook，MIT 开源。",
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/react": "^19.2.14",
+    "drizzle-orm": "^0.45.2",
+    "react": "^19.2.5",
+    "typescript": "^5.6.3",
+    "zod": "^4.4.3"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.tsx",
+    "./schema": "./src/schema.ts",
+    "./space": "./src/space.ts"
+  },
+  "files": [
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "name": "muse-space-github-login",
+  "peerDependencies": {
+    "@hatch/space-sdk": "*",
+    "drizzle-orm": "^0.45.2",
+    "react": "^19.0.0"
+  },
+  "scripts": {
+    "build": "bun build ./src/index.ts ./src/space.ts ./src/schema.ts --target=bun --external @hatch/space-sdk --external drizzle-orm --external zod --outdir=./dist && bun build ./src/client.tsx --target=browser --external react --outfile=./dist/client.js",
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "peerDependenciesMeta": {
+    "@hatch/space-sdk": {
+      "optional": true
+    }
+  }
+}

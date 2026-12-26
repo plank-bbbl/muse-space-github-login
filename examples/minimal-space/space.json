@@ -1,0 +1,8 @@
+{
+  "description": "GitHub 登录最小示例空间：登录后显示头像和昵称。",
+  "entry": "client/dist/index.html",
+  "name": "GitHub 登录示例",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "github-login-example"
+}

@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "paths": {
+      "@hatch/space-sdk": [
+        "../muse-space-runtime/src/index.ts"
+      ],
+      "zod": [
+        "./node_modules/zod"
+      ],
+      "drizzle-orm/*": [
+        "./node_modules/drizzle-orm/*"
+      ],
+      "drizzle-orm": [
+        "./node_modules/drizzle-orm"
+      ]
+    },
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": [
+      "bun"
+    ]
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
