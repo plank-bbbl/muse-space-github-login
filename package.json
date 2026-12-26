@@ -12,7 +12,8 @@
     ".": "./src/index.ts",
     "./client": "./src/client.tsx",
     "./schema": "./src/schema.ts",
-    "./space": "./src/space.ts"
+    "./space": "./src/space.ts",
+    "./redirect": "./src/redirect.ts"
   },
   "files": [
     "src",
@@ -28,12 +29,12 @@
     "react": "^19.0.0"
   },
   "scripts": {
-    "build": "bun build ./src/index.ts ./src/space.ts ./src/schema.ts --target=bun --external @hatch/space-sdk --external drizzle-orm --external zod --outdir=./dist && bun build ./src/client.tsx --target=browser --external react --outfile=./dist/client.js",
+    "build": "bun build ./src/index.ts ./src/space.ts ./src/schema.ts ./src/redirect.ts --target=bun --external @hatch/space-sdk --external drizzle-orm --external zod --outdir=./dist && bun build ./src/client.tsx --target=browser --external react --outfile=./dist/client.js",
     "test": "bun test",
     "typecheck": "bun x tsc --noEmit -p tsconfig.json"
   },
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "peerDependenciesMeta": {
     "@hatch/space-sdk": {
       "optional": true

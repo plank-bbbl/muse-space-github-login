@@ -21,6 +21,7 @@
 - 🎫 **会话签发/吊销**：HMAC 签名 session token + `github_sessions` 表，可服务端吊销、自动清理过期会话
 - 🧩 **空间现成 actions**：`githubGetLoginUrl` / `githubHandleCallback` / `githubGetCurrentUser` / `githubLogout`，展开即用
 - ⚛️ **React 组件/hook**：`GitHubLoginButton`、`useGitHubUser`，自动处理回调参数、存 token、清 URL
+- 📱 **回调后跳回 Muse APP**：处理完 `code` 自动用 intent URL 打开 Muse 安卓 APP（`com.facebook.aura`），带「返回 Muse」按钮兜底；桌面/iOS 不跳转
 - 🇨🇳 **中文报错**：没配置凭据、state 失效、code 过期都给人话提示
 - 🪶 **核心库零依赖**：只要 `fetch` + `node:crypto`，Bun / Node 18+ 都能跑
 
@@ -86,6 +87,36 @@ export function App() {
 }
 ```
 
+### 4. 登录回调流程（跳回 Muse APP）
+
+```
+空间页面点登录 → GitHub 授权页 → 回调空间页面（?code&state）
+→ 页面调 githubHandleCallback 换会话 → 自动跳回 Muse APP（com.facebook.aura）
+```
+
+回调处理完（成功或失败）后，前端默认自动跳转回 Muse 安卓 APP，不把人留在浏览器页面里。跳转用的是 Android intent URL 指定包名打开：
+
+```
+intent://#Intent;scheme=hatch;package=com.facebook.aura;S.browser_fallback_url=<当前页>;end
+```
+
+> [!IMPORTANT]
+> 为什么不用 `hatch://` 深链直接跳？Muse 的 `hatch://` 深链对第三方来源有 TrustedCaller 校验，浏览器页面发出的深链 payload 会被丢弃，跳不回去。intent URL 指定 `package=com.facebook.aura` 是直接打开 APP 本体，不依赖深链 payload；`S.browser_fallback_url` 保证没装 APP 时 Chrome 留在当前页。
+
+- **安卓**：默认自动跳转（延迟 800ms，先让人看到结果）；自动跳转被浏览器拦下时，页面上有「返回 Muse」按钮手动点。
+- **桌面 / iOS**：不跳转，留在页面显示登录结果（intent URL 是安卓/Chrome 的机制）。
+
+配置项（`useGitHubUser(api, options)` 第二参，或直接传给 `GitHubLoginButton`）：
+
+| 选项 | 默认 | 说明 |
+| --- | --- | --- |
+| `appPackage` | `com.facebook.aura` | 要打开的安卓包名 |
+| `appScheme` | `hatch` | intent 里的 scheme；传 `""` 为纯包名打开 |
+| `autoRedirect` | `true` | 回调后是否自动跳回 APP |
+| `redirectDelayMs` | `800` | 自动跳转前延迟（毫秒） |
+| `fallbackUrl` | 当前页 URL | 没装 APP 时 Chrome 的落点 |
+| `returnLabel`（仅按钮） | `返回 Muse` | 兜底按钮文案 |
+
 完整可跑示例在 [`examples/minimal-space`](examples/minimal-space)：
 
 ```bash
@@ -115,7 +146,7 @@ bunx muse-space dev . --port 8791
 
 ### 前端 `muse-space-github-login/client`
 
-`useGitHubUser(api)` 返回 `{ user, loading, error, login, logout }`；`GitHubLoginButton` 是开箱即用的按钮+头像+退出。
+`useGitHubUser(api, options?)` 返回 `{ user, loading, error, login, logout, callbackResult, isAndroid, appRedirectUrl, returnToApp }`：`callbackResult` 是回调处理结果（成功/失败+文案），`returnToApp()` 手动跳回 Muse APP，`appRedirectUrl` 是生成的 intent URL（非安卓为 `null`）。`GitHubLoginButton` 是开箱即用的按钮+头像+退出，回调后自动带「返回 Muse」兜底按钮。纯函数在 `muse-space-github-login/redirect`：`buildAppIntentUrl(options)`、`isAndroidUserAgent(ua)`、`shouldAutoRedirect(options, ua)`。
 
 > [!IMPORTANT]
 > 空间 actions 没有 cookie 访问，会话 token 存在浏览器 `localStorage` 并随 action 参数传给服务端校验；服务端同时查 `github_sessions` 表，所以退出/吊销立即生效。
@@ -135,6 +166,7 @@ src/
   space.ts    空间 actions 工厂
   schema.ts   github_users / github_sessions 表
   client.tsx  React hook + 登录按钮
+  redirect.ts 回调后跳回 Muse APP 的 intent URL 生成
 examples/minimal-space/   最小可跑空间示例
 test/                     核心库单元测试（bun test）
 ```
